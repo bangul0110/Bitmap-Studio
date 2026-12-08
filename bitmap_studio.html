@@ -371,29 +371,33 @@
 
       <div class="row">
         <div class="field">
-          <label>셀 크기(px)</label>
+          <label>텍스처 해상도 (px)</label>
           <select id="cellSizeSelect">
             <option value="8">8</option>
             <option value="12">12</option>
             <option value="16" selected>16</option>
             <option value="24">24</option>
             <option value="32">32</option>
+            <option value="64">64 · HD</option>
+            <option value="128">128 · UHD</option>
+            <option value="256">256 · Ultra</option>
+            <option value="512">512 · MAX</option>
           </select>
         </div>
         <div class="field">
           <label>폰트 크기(px) <span id="fontSizeVal">13</span></label>
-          <input type="range" id="fontSizeRange" min="6" max="32" value="13" />
+          <input type="range" id="fontSizeRange" min="1" max="16" value="13" />
         </div>
       </div>
 
       <div class="row">
         <div class="field">
-          <label>기본 Ascent <span id="ascentVal">13</span></label>
-          <input type="range" id="ascentRange" min="-16" max="32" value="13" />
+          <label>인게임 Ascent <span id="ascentVal">7</span></label>
+          <input type="range" id="ascentRange" min="-16" max="32" value="7" />
         </div>
         <div class="field">
-          <label>기본 Height <span id="heightVal">16</span></label>
-          <input type="range" id="heightRange" min="1" max="32" value="16" />
+          <label>인게임 Height <span id="heightVal">9</span></label>
+          <input type="range" id="heightRange" min="1" max="32" value="9" />
         </div>
       </div>
 
@@ -404,10 +408,11 @@
         </div>
         <div class="field">
           <label>Pack Format</label>
-          <input type="number" id="packFormatInput" value="46" min="1" max="99" />
+          <input type="text" id="packFormatInput" value="46" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" title="예: 46 또는 97.1" />
         </div>
       </div>
 
+      <div class="alpha-assist"><div class="status" id="resolutionInfo"></div><p class="hint">해상도와 인게임 크기는 독립적입니다. 256~512px는 내보내기 시간이 길고 리소스팩이 커질 수 있습니다.</p><button type="button" id="vanillaSizeBtn">기본 GUI 크기 적용 · Height 9 / Ascent 7</button></div>
       <div class="alpha-assist">
         <button type="button" id="recommendAlphaBtn">✦ 알파 임계값 자동 추천</button>
         <div id="alphaAdvice" class="status" role="status" aria-live="polite">현재 폰트의 한글·영문 획을 분석해 적절한 값을 적용합니다.</div>
@@ -420,9 +425,11 @@
       </div>
 
       <div class="section-label">TYPOGRAPHY · 자간</div>
-      <div class="field"><label>글자 너비 방식</label><select id="spacingMode"><option value="auto">자동 · 실제 픽셀 너비</option><option value="center">기존 중앙 정렬</option></select></div>
-      <div class="field"><label>공백 너비 (게임 단위) <span id="spaceVal">4</span></label><input id="spaceRange" type="range" min="1" max="20" value="4"></div>
-      <p class="hint">자동 모드는 왼쪽 투명 여백을 제거합니다. 게임의 비트맵 글리프 기본 자간 1을 반영합니다.</p>
+      <div class="field"><label>글자 너비 방식</label><select id="spacingMode"><option value="mixed" selected>스마트 · 한글 고정폭 / 영문 가변폭</option><option value="auto">전체 가변폭 · 실제 픽셀 너비</option><option value="fixed">전체 고정폭</option><option value="center">기존 중앙 정렬</option></select></div>
+      <div class="field"><label>공백 너비 (게임 단위) <span id="spaceVal">3</span></label><input id="spaceRange" type="range" min="1" max="20" value="3"></div>
+      <div class="field"><label>고정폭 너비 <span id="fixedWidthVal">80%</span></label><input id="fixedWidthRange" type="range" min="60" max="100" value="80" step="1"></div>
+      <div class="check-row"><button id="compactSpacingBtn" type="button">촘촘하게</button><button id="normalSpacingBtn" type="button">기본</button><button id="wideSpacingBtn" type="button">넓게</button></div>
+      <p class="hint" id="spacingHint">고정폭 너비는 한글의 실제 배치 폭입니다. 넓은 획은 필요한 경우 가로로 축소하고 좁은 획은 중앙 정렬합니다. 게임 기본 자간 1이 별도로 더해집니다.</p>
       <div class="char-toolbar">
         <input type="text" id="searchCharInput" placeholder="글자 검색 (예: 뷀, 가, A)" style="flex: 1; min-width: 120px;" />
         <button id="prevPageBtn">이전</button>
@@ -458,9 +465,29 @@
           <div class="position-controls"><button id="globalUp" type="button" aria-label="전체 위로 1칸">↑</button><input id="globalYRange" type="range" min="-16" max="16" step="1" value="0"><button id="globalDown" type="button" aria-label="전체 아래로 1칸">↓</button><input id="globalYNumber" type="number" min="-16" max="16" step="1" value="0" aria-label="전체 세로 이동 수치"></div>
           <p class="hint">+는 아래, −는 위. PNG를 자르지 않고 게임 기준선을 이동합니다. 개별 설정에도 적용됩니다.</p>
         </div>
-        <div class="field"><label for="globalTextureY">텍스처 내부 세로 이동 <span id="globalTextureYVal">0</span></label><input id="globalTextureY" type="range" min="-16" max="16" step="0.5" value="0"><p class="hint">PNG 자체의 글자 위치를 변경합니다. 셀 경계를 넘으면 획이 잘릴 수 있습니다.</p></div>
+        <div class="field"><label for="globalTextureY">텍스처 내부 세로 이동 <span id="globalTextureYVal">0</span></label><input id="globalTextureY" type="range" min="-16" max="16" step="0.5" value="0"><p class="hint">원본 획을 보존한 상태에서 이동합니다. 다만 셀 밖으로 밀어내면 실제 출력에서 잘릴 수 있어, 아래의 자동 잘림 방지로 제어하는 것을 권장합니다.</p>
+          <div class="check-row" style="margin-top:4px;"><label><input type="checkbox" id="clipProtectionCheck" checked> 자동 잘림 방지</label></div>
+          <div id="textureYStatus" class="status" style="padding:0; line-height:1.45;">글자별 실제 경계에 맞춰 보정합니다.</div>
+        </div>
       </div>
 
+      <div class="global-position" id="groupPanel">
+<div class="global-heading">문자 그룹별 설정 <button id="groupReset" type="button">그룹 초기화</button></div>
+<div class="field"><label>문자 그룹</label><select id="groupSelect"><option value="hangul">한글</option><option value="latin">영문</option><option value="number">숫자</option><option value="symbol">특수문자</option></select></div>
+<div class="row"><div class="field"><label>폰트 크기 (0 = 공통)</label><input id="groupSize" type="number" min="0" max="512" value="0"></div><div class="field"><label>텍스처 세로 이동 (추가 px)</label><input id="groupDy" type="number" min="-512" max="512" value="0"></div></div>
+<div class="row"><div class="field"><label>Height (0 = 공통)</label><input id="groupHeight" type="number" min="0" max="32" value="0"></div><div class="field"><label>Ascent (빈칸 = 공통)</label><input id="groupAscent" type="number" min="-64" max="32" placeholder="공통"></div></div>
+<div class="field"><label>그룹 정렬</label><select id="groupAlign"><option value="smart">스마트</option><option value="inherit">공통 설정</option><option value="center">중앙</option><option value="baseline">기준선</option><option value="top">상단</option><option value="bottom">하단</option><option value="off">끄기</option></select></div>
+<label><input id="groupGuard" type="checkbox" checked> 이 그룹의 세로 잘림 방지</label>
+<p class="hint">그룹별 이동은 공통 이동에 더해집니다. 잘림 방지는 실제 글자 경계를 기준으로 적용되며, 영문 스마트 정렬은 공통 기준선을 사용하되 잘릴 때만 개별 위치를 보정합니다.</p>
+<button id="scanClipping" type="button">전체 문자 잘림 검사</button><p class="hint" id="scanResult" aria-live="polite">아직 검사하지 않음</p>
+</div><div class="global-position" id="alignmentPanel">
+        <div class="global-heading">자동 세로 정렬 <button id="alignmentReset" type="button">정렬 해제</button></div>
+        <div class="row"><div class="field"><label for="alignmentMode">정렬 기준</label><select id="alignmentMode"><option value="smart">스마트 · 한글 중앙 / 영문 기준선</option><option value="center">픽셀 중앙</option><option value="top">픽셀 상단</option><option value="bottom">픽셀 하단</option><option value="baseline">폰트 원래 기준선</option></select></div><div class="field"><label for="alignmentScope">적용 대상</label><select id="alignmentScope"><option value="hangul">한글만 (추천)</option><option value="all">전체 문자</option><option value="latin">영문·숫자</option></select></div></div>
+        <div class="field"><label for="alignmentStrength">보정 강도 <span id="alignmentStrengthVal">100%</span></label><input id="alignmentStrength" type="range" min="0" max="100" step="5" value="100"></div>
+        <div class="row"><button id="alignmentApply" type="button">전체 대상에 자동 정렬</button><button id="alignmentSample" type="button">정렬 테스트 문장</button></div>
+        <div id="alignmentStatus" class="status" aria-live="polite">꺼짐 · 기존 위치 유지</div>
+        <p class="hint">스마트 모드는 한글의 보이는 획을 중앙에 정렬하고, 영문·숫자의 기준선을 유지합니다. 상단·하단 모드는 픽셀 경계를 맞춥니다. 개별 이동 및 전체 이동은 보정 후 적용됩니다.</p>
+      </div>
       <div class="panel-title" style="margin-top: 4px;">
         <span>시트 뷰어 (현재 선택 글자 시트)</span>
         <button id="refreshSheetBtn">시트 보기 갱신</button>
@@ -486,6 +513,8 @@
         </div>
       </div>
 
+      <div class="row"><button id="alignSelected" type="button">이 글자 자동 정렬</button><button id="excludeSelected" type="button">이 글자 정렬 제외</button></div>
+      <div id="alignmentGlyphInfo" class="status" aria-live="polite"></div>
       <div class="nudge-pad">
         <div class="empty"></div>
         <button data-nudge="dy:-1">▲</button>
@@ -528,9 +557,17 @@
   </main>
 
   <script>
-    const SHEET_COLS = 64;
-    const SHEET_ROWS = 64;
-    const PER_SHEET = SHEET_COLS * SHEET_ROWS;
+    // Keep individual textures at or below 2048px, even on high resolution.
+    let SHEET_COLS = 64, SHEET_ROWS = 64, PER_SHEET = 4096;
+    const MAX_ATLAS = 2048;
+    function updateAtlasLayout() {
+      SHEET_COLS = SHEET_ROWS = Math.min(64, Math.floor(MAX_ATLAS / state.cellSize));
+      PER_SHEET = SHEET_COLS * SHEET_ROWS;
+      const count = Math.ceil(state.chars.length / PER_SHEET);
+      state.sheetCanvases = new Array(count).fill(null);
+      state.sheetDirty = new Array(count).fill(true);
+      document.getElementById('resolutionInfo').textContent = `${state.cellSize}px · 시트 최대 ${SHEET_COLS*state.cellSize}px · ${count.toLocaleString()}장`;
+    }
     const PAGE_SIZE = 256;
 
     const MC_COLORS = {
@@ -543,12 +580,14 @@
     const state = {
       fontFamily: "sans-serif",
       globalY: 0, globalTextureY: 0, sheetRevision: 0,
-      spacingMode: "auto", spaceWidth: 4, widths: new Map(),
+      clipProtection: true, overflowToGameY: true, groups: Object.fromEntries(["hangul","latin","number","symbol"].map(k=>[k,{size:0,dy:0,height:0,ascent:null,align:"smart",guard:true}])),
+      alignment: null, alignmentOverrides: new Map(), alignmentInfo: new Map(),
+      spacingMode: "mixed", fixedWidthPercent: 80, spaceWidth: 3, widths: new Map(),
       fontLoaded: false,
       cellSize: 16,
       fontSize: 13,
-      defaultAscent: 13,
-      defaultHeight: 16,
+      defaultAscent: 7,
+      defaultHeight: 9,
       threshold: 128,
       packFormat: 46,
       includeHangulFull: true,
@@ -672,9 +711,7 @@
         state.selectedChar = list[0];
       }
 
-      const sheetCount = Math.ceil(list.length / PER_SHEET);
-      state.sheetCanvases = new Array(sheetCount).fill(null);
-      state.sheetDirty = new Array(sheetCount).fill(true);
+      updateAtlasLayout();
 
       els.charCountLabel.textContent = `${list.length.toLocaleString()}자`;
     }
@@ -685,6 +722,7 @@
 
     function isGlyphModified(ch) {
       const ov = state.overrides.get(ch);
+      if (state.alignmentOverrides.has(ch)) return true;
       if (!ov) return false;
       return (
         (ov.dx && ov.dx !== 0) ||
@@ -697,30 +735,117 @@
 
     function updateModifiedCount() {
       let count = 0;
-      for (const ch of state.overrides.keys()) {
+      for (const ch of new Set([...state.overrides.keys(), ...state.alignmentOverrides.keys()])) {
         if (isGlyphModified(ch)) count++;
       }
       els.modifiedCountLabel.textContent = `수정됨 ${count}자`;
     }
 
+    const alignScratch = document.createElement('canvas');
+    const alignCtx = alignScratch.getContext('2d', {willReadFrequently:true});
+    const hangulPattern = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3\ua960-\ua97f\ud7b0-\ud7ff]/u;
+    const latinPattern = /[A-Za-z0-9]/u;
+    function groupKey(ch){return hangulPattern.test(ch)?'hangul':/[A-Za-z]/.test(ch)?'latin':/[0-9]/.test(ch)?'number':'symbol';}
+    function groupOf(ch){return state.groups[groupKey(ch)];}
+    function glyphSize(ch){return groupOf(ch).size||state.fontSize;}
+    function glyphHeight(ch){return getGlyphOverride(ch).height??(groupOf(ch).height||state.defaultHeight);}
+    function groupBaseAscent(ch){return groupOf(ch).ascent??state.defaultAscent;}
+    function glyphAlignment(ch) {
+      if(state.alignmentOverrides.has(ch)) return state.alignmentOverrides.get(ch);
+      const mode=groupOf(ch).align;
+      if(mode==='off')return null;
+      if(mode!=='inherit')return {mode,scope:'all',strength:100};
+      const cfg=state.alignment;
+      if(!cfg || (cfg.scope==='hangul'&&!hangulPattern.test(ch)) || (cfg.scope==='latin'&&!latinPattern.test(ch))) return null;
+      return cfg;
+    }
+    function drawRawGlyph(ctx,ch,size,pad,padX,ov,baselineMode) {
+      ctx.save(); ctx.fillStyle='#fff'; ctx.textAlign='center';
+      ctx.font = `${glyphSize(ch)}px ${state.fontLoaded ? '"'+state.fontFamily+'"' : 'sans-serif'}, sans-serif`;
+      ctx.textBaseline=baselineMode?'alphabetic':'middle';
+      ctx.translate(padX+size/2,pad+(baselineMode?Math.round(size*7/9):size/2));
+      ctx.scale(ov.scale||1,1); ctx.fillText(ch,0,0); ctx.restore();
+    }
     function renderSingleGlyph(ch) {
-      const size = state.cellSize;
-      let canvas = state.glyphCanvases.get(ch);
-      if (!canvas) { canvas = document.createElement("canvas"); canvas.width = canvas.height = size; state.glyphCanvases.set(ch, canvas); }
-      const ctx = canvas.getContext("2d", {willReadFrequently:true});
-      ctx.clearRect(0,0,size,size);
-      const ov = getGlyphOverride(ch);
-      ctx.save(); ctx.fillStyle="#fff"; ctx.textBaseline="middle"; ctx.textAlign="center";
-      ctx.font = `${state.fontSize}px ${state.fontLoaded ? '"'+state.fontFamily+'"' : 'sans-serif'}, sans-serif`;
-      ctx.translate(size/2, size/2+state.globalTextureY+(ov.dy||0)); ctx.scale(ov.scale||1,1); ctx.fillText(ch,0,0); ctx.restore();
-      const img=ctx.getImageData(0,0,size,size), d=img.data;
-      let left=size,right=-1;
-      for(let y=0;y<size;y++) for(let x=0;x<size;x++) { const i=(y*size+x)*4+3; const a=d[i]; if(state.threshold>0||state.crispSnap) d[i]=a>0&&a>=state.threshold?255:0; if(d[i]) {left=Math.min(left,x);right=Math.max(right,x);} }
-      const shift=(state.spacingMode==='auto'&&right>=0?-left:0)+Math.round(ov.dx||0);
-      if(shift) { const out=ctx.createImageData(size,size); for(let y=0;y<size;y++) for(let x=0;x<size;x++){const nx=x+shift;if(nx>=0&&nx<size) out.data.set(d.subarray((y*size+x)*4,(y*size+x)*4+4),(y*size+nx)*4);} ctx.putImageData(out,0,0); }
-      else ctx.putImageData(img,0,0);
-      state.widths.set(ch,Math.max(0,Math.min(size,right+shift+1)));
-      const idx=state.charIndexMap.get(ch); if(idx!==undefined) state.sheetDirty[Math.floor(idx/PER_SHEET)]=true;
+      const size=state.cellSize, ov=getGlyphOverride(ch), cfg=glyphAlignment(ch);
+      let canvas=state.glyphCanvases.get(ch);
+      if(!canvas) { canvas=document.createElement('canvas'); canvas.width=canvas.height=size; state.glyphCanvases.set(ch,canvas); }
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      // Vertical guard bands preserve strokes until alignment and manual offsets are applied.
+      const pad=Math.max(size,glyphSize(ch)*2), padX=Math.ceil(pad*Math.max(1,ov.scale||1)), rasterH=size+pad*2, rasterW=size+padX*2;
+      if(alignScratch.width!==rasterW||alignScratch.height!==rasterH){alignScratch.width=rasterW;alignScratch.height=rasterH;}
+      alignCtx.clearRect(0,0,rasterW,rasterH);
+      const baselineMode=!!cfg&&(cfg.mode==='baseline'||(cfg.mode==='smart'&&!hangulPattern.test(ch)));
+      drawRawGlyph(alignCtx,ch,size,pad,padX,ov,baselineMode);
+      const img=alignCtx.getImageData(0,0,rasterW,rasterH), d=img.data;
+      let left=rasterW,right=-1,top=rasterH,bottom=-1;
+      for(let y=0;y<rasterH;y++)for(let x=0;x<rasterW;x++){
+        const i=(y*rasterW+x)*4+3,a=d[i];
+        if(state.threshold>0||state.crispSnap)d[i]=a>0&&a>=state.threshold?255:0;
+        if(d[i]){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
+      }
+      let correction=0;
+      if(cfg&&bottom>=0&&!baselineMode){
+        const glyphH=bottom-top+1, margin=Math.max(0,Math.round((size-glyphSize(ch))/2));
+        let target=Math.round((size-glyphH)/2);
+        if(cfg.mode==='top')target=margin;
+        if(cfg.mode==='bottom')target=size-margin-glyphH;
+        target=Math.max(0,Math.min(Math.max(0,size-glyphH),target));
+        correction=Math.round((target-(top-pad))*cfg.strength/100);
+      } else if(baselineMode&&cfg.strength<100) {
+        // Blend the native alphabetic anchor with the previous middle anchor.
+        alignCtx.save();alignCtx.font=`${glyphSize(ch)}px ${state.fontLoaded?'"'+state.fontFamily+'"':'sans-serif'}, sans-serif`;alignCtx.textBaseline='middle';
+        const baseline=alignCtx.measureText(ch).alphabeticBaseline;alignCtx.restore();
+        if(Number.isFinite(baseline))correction=Math.round((size/2-baseline-Math.round(size*7/9))*(1-cfg.strength/100));
+      }
+      const fixedWidth=state.spacingMode==='fixed'||(state.spacingMode==='mixed'&&hangulPattern.test(ch));
+      const proportional=state.spacingMode==='auto'||(state.spacingMode==='mixed'&&!fixedWidth);
+      const targetWidth=Math.max(1,Math.round(size*state.fixedWidthPercent/100));
+      const inkWidth=Math.max(0,right-left+1);
+      const fittedWidth=fixedWidth&&inkWidth>0?Math.min(inkWidth,targetWidth):inkWidth;
+      const padLeft=right<0?0:(proportional?1:Math.max(1,Math.floor(size*0.04)));
+      const innerRightLimit=size-1;
+      const desiredAdvance=Math.max(0,Math.min(size, fixedWidth?targetWidth+padLeft : inkWidth+padLeft));
+      const fixedStart=fixedWidth ? Math.max(padLeft, Math.floor((desiredAdvance-fittedWidth)/2)) : padLeft;
+      const shiftX=(right<0?-padX:(fixedWidth?fixedStart-left:proportional?padLeft-left:-padX))+Math.round(ov.dx||0);
+      const requestedY=-pad+correction+Math.round(state.globalTextureY+groupOf(ch).dy+(ov.dy||0));
+      let shiftY=requestedY;
+      if(state.clipProtection&&groupOf(ch).guard&&bottom>=0&&bottom-top+1<=size){shiftY=Math.max(-top,Math.min(size-1-bottom,shiftY));}
+      const prevented=shiftY!==requestedY;
+      const out=ctx.createImageData(size,size);
+      const x0=Math.max(0,-shiftX),x1=Math.min(rasterW,size-shiftX);
+      let finalRight=-1,finalTop=size,finalBottom=-1;
+      if(fixedWidth && inkWidth>fittedWidth && fittedWidth>0){
+        const startX=left+shiftX;
+        for(let y=Math.max(0,-shiftY);y<Math.min(rasterH,size-shiftY);y++){
+          const destY=y+shiftY;
+          for(let x=0;x<fittedWidth;x++){
+            const destX=startX+x;if(destX<0||destX>=size)continue;
+            const srcX=left+Math.min(inkWidth-1,Math.floor((x+.5)*inkWidth/fittedWidth));
+            const si=(y*rasterW+srcX)*4,di=(destY*size+destX)*4;
+            out.data.set(d.subarray(si,si+4),di);
+            if(d[si+3]){finalRight=Math.max(finalRight,destX);finalTop=Math.min(finalTop,destY);finalBottom=Math.max(finalBottom,destY);}
+          }
+        }
+      }else if(x1>x0)for(let y=Math.max(0,-shiftY);y<Math.min(rasterH,size-shiftY);y++){
+        const destY=y+shiftY;
+        out.data.set(d.subarray((y*rasterW+x0)*4,(y*rasterW+x1)*4),(destY*size+x0+shiftX)*4);
+        for(let x=x0;x<x1;x++)if(d[(y*rasterW+x)*4+3]){finalRight=Math.max(finalRight,x+shiftX);finalTop=Math.min(finalTop,destY);finalBottom=Math.max(finalBottom,destY);}
+      }
+      // Use an almost-transparent marker to force Minecraft's glyph advance while keeping a small safety inset.
+      if(fixedWidth&&finalRight>=0&&finalRight<desiredAdvance-1){
+        const markerX=Math.max(finalRight, Math.min(innerRightLimit, desiredAdvance-1));
+        const marker=((size-1)*size+markerX)*4;
+        out.data[marker]=out.data[marker+1]=out.data[marker+2]=255;
+        out.data[marker+3]=1;
+        finalRight=markerX;
+      }
+      ctx.putImageData(out,0,0);
+      state.widths.set(ch,Math.max(0,finalRight+1));
+      state.alignmentInfo.set(ch,{correction,top:finalTop,bottom:finalBottom,clipped:bottom>=0&&(top+shiftY<0||bottom+shiftY>=size),rawHeight:bottom>=0?bottom-top+1:0,rawTop:top-pad,rawBottom:bottom-pad,active:!!cfg,prevented,requestedY:requestedY+pad,appliedY:shiftY+pad});
+      const idx=state.charIndexMap.get(ch); if(idx!==undefined)state.sheetDirty[Math.floor(idx/PER_SHEET)]=true;
+      const limit=Math.max(8,Math.min(4096,Math.floor(24*1024*1024/(size*size*4))));
+      while(state.glyphCanvases.size>limit)state.glyphCanvases.delete(state.glyphCanvases.keys().next().value);
       return canvas;
     }
 
@@ -767,9 +892,10 @@
 
     function rebuildAllGlyphs() {
       state.sheetRevision++;
-      state.glyphCanvases.clear(); state.widths.clear();
+      state.glyphCanvases.clear(); state.widths.clear(); state.alignmentInfo.clear();
       state.sheetCanvases.fill(null); state.sheetDirty.fill(true);
       scheduleUpdate({grid:true,preview:true,inspector:true});
+      if (typeof updateTextureYStatus === 'function') updateTextureYStatus();
       setStatus("준비됨 · 필요한 글자만 렌더링");
     }
 
@@ -805,8 +931,8 @@
       const dx = ov.dx || 0;
       const dy = ov.dy || 0;
       const scale = ov.scale || 1;
-      const ascent = ov.ascent !== undefined ? ov.ascent : state.defaultAscent;
-      const height = ov.height !== undefined ? ov.height : state.defaultHeight;
+      const ascent = ov.ascent ?? groupBaseAscent(ch);
+      const height = glyphHeight(ch);
 
       els.gDxRange.value = dx;
       els.gDxVal.textContent = `${dx}`;
@@ -815,10 +941,10 @@
       els.gDyVal.textContent = `${dy}`;
 
       els.gAscentRange.value = ascent;
-      els.gAscentVal.textContent = ov.ascent !== undefined ? `${ov.ascent}` : `기본(${state.defaultAscent})`;
+      els.gAscentVal.textContent = ov.ascent !== undefined ? `${ov.ascent}` : `그룹(${groupBaseAscent(ch)})`;
 
       els.gHeightRange.value = height;
-      els.gHeightVal.textContent = ov.height !== undefined ? `${ov.height}` : `기본(${state.defaultHeight})`;
+      els.gHeightVal.textContent = ov.height !== undefined ? `${ov.height}` : `그룹(${glyphHeight(ch)})`;
 
       els.gScaleRange.value = scale;
       els.gScaleVal.textContent = scale.toFixed(2);
@@ -826,8 +952,8 @@
 
     function effectiveAscent(ch) {
       const ov = getGlyphOverride(ch);
-      const height = ov.height ?? state.defaultHeight;
-      return Math.min(height, Math.min(height, ov.ascent ?? state.defaultAscent) - state.globalY);
+      const height = glyphHeight(ch);
+      return Math.min(height, Math.min(height, ov.ascent ?? groupBaseAscent(ch)) - state.globalY);
     }
 
     function renderGlyphInspector() {
@@ -837,6 +963,8 @@
         glyph = renderSingleGlyph(ch);
       }
 
+      const info=state.alignmentInfo.get(ch);
+      document.getElementById('alignmentGlyphInfo').textContent=info&&info.rawHeight>0?`${info.active?'자동 정렬 적용':'자동 정렬 미적용'} · 원본 높이 ${info.rawHeight}px / 셀 ${state.cellSize}px · ${info.bottom>=0?`상단 ${info.top}px / 하단 ${state.cellSize-1-info.bottom}px`:'셀 밖으로 이동됨'}${info.prevented?' · 자동 잘림 방지 적용':''}${info.clipped?' · 잘림: 폰트 크기 또는 이동값을 조정하세요':''}${info.rawHeight>state.cellSize?' · 원본이 셀보다 큼: 폰트 크기를 줄이세요':''}`:'표시할 픽셀 없음';
       const zCanvas = els.glyphZoomCanvas;
       const zCtx = zCanvas.getContext("2d");
       zCtx.clearRect(0, 0, zCanvas.width, zCanvas.height);
@@ -846,7 +974,7 @@
       // 기준선 가이드
       const ov = getGlyphOverride(ch);
       const ascent = effectiveAscent(ch);
-      const ratio = ascent / Math.max(1, ov.height ?? state.defaultHeight);
+      const ratio = ascent / Math.max(1, glyphHeight(ch));
       const lineY = Math.round(ratio * zCanvas.height);
       zCtx.strokeStyle = "rgba(88, 166, 255, 0.75)";
       zCtx.lineWidth = 1;
@@ -975,8 +1103,9 @@
       ctx.imageSmoothingEnabled = false;
 
       const tintCanvas = document.createElement("canvas");
-      tintCanvas.width = state.cellSize;
-      tintCanvas.height = state.cellSize;
+      const tintSize = state.cellSize;
+      tintCanvas.width = tintSize;
+      tintCanvas.height = tintSize;
       const tCtx = tintCanvas.getContext("2d");
 
       for (let r = 0; r < wrappedLines.length; r++) {
@@ -997,7 +1126,7 @@
           }
 
           const ov = getGlyphOverride(drawCh);
-          const gHeight = (ov.height !== undefined ? ov.height : state.defaultHeight) * scale;
+          const gHeight = glyphHeight(drawCh) * scale;
           const gAscent = effectiveAscent(drawCh) * scale;
           const gScale = ov.scale || 1;
           const w = gHeight;
@@ -1005,20 +1134,22 @@
           const y = baseY - gAscent;
 
           // 그림자 패스
-          tCtx.clearRect(0, 0, state.cellSize, state.cellSize);
-          tCtx.drawImage(glyph, 0, 0);
+          tCtx.clearRect(0, 0, tintSize, tintSize);
+          tCtx.imageSmoothingEnabled=false;
+          tCtx.drawImage(glyph, 0, 0, tintSize, tintSize);
           tCtx.globalCompositeOperation = "source-in";
           tCtx.fillStyle = "#1a1a1a";
-          tCtx.fillRect(0, 0, state.cellSize, state.cellSize);
+          tCtx.fillRect(0, 0, tintSize, tintSize);
           tCtx.globalCompositeOperation = "source-over";
           ctx.drawImage(tintCanvas, x + 2, y + 2, w, h);
 
           // 본체 컬러 패스
-          tCtx.clearRect(0, 0, state.cellSize, state.cellSize);
-          tCtx.drawImage(glyph, 0, 0);
+          tCtx.clearRect(0, 0, tintSize, tintSize);
+          tCtx.imageSmoothingEnabled=false;
+          tCtx.drawImage(glyph, 0, 0, tintSize, tintSize);
           tCtx.globalCompositeOperation = "source-in";
           tCtx.fillStyle = run.color;
-          tCtx.fillRect(0, 0, state.cellSize, state.cellSize);
+          tCtx.fillRect(0, 0, tintSize, tintSize);
           tCtx.globalCompositeOperation = "source-over";
           ctx.drawImage(tintCanvas, x, y, w, h);
 
@@ -1034,7 +1165,7 @@
     function getGlyphAdvance(ch) {
       if(ch === " ") return state.spaceWidth;
       if(!state.widths.has(ch)) renderSingleGlyph(ch);
-      const height=getGlyphOverride(ch).height ?? state.defaultHeight;
+      const height=glyphHeight(ch);
       return Math.round((state.widths.get(ch)||0)*height/state.cellSize)+1;
     }
 
@@ -1047,6 +1178,7 @@
       sCtx.imageSmoothingEnabled = false;
 
       const start = sheetIdx * PER_SHEET;
+      let sliceStart=performance.now();
       for (let i = 0; i < PER_SHEET; i++) {
         const charIdx = start + i;
         if (charIdx >= state.chars.length) break;
@@ -1058,9 +1190,11 @@
         const col = i % SHEET_COLS;
         const row = Math.floor(i / SHEET_COLS);
         sCtx.drawImage(glyph, col * state.cellSize, row * state.cellSize);
-        if(i%128===127) { await new Promise(r=>setTimeout(r,0)); if(revision!==state.sheetRevision) return null; }
+        if(performance.now()-sliceStart>12) { await new Promise(r=>setTimeout(r,0)); if(revision!==state.sheetRevision) return null; sliceStart=performance.now(); }
       }
 
+      if(revision!==state.sheetRevision) return null;
+      state.sheetCanvases.fill(null);
       state.sheetCanvases[sheetIdx] = sCanvas;
       state.sheetDirty[sheetIdx] = false;
       return sCanvas;
@@ -1173,10 +1307,12 @@
     }
 
     function canvasToPngBytes(canvas) {
-      return new Promise((resolve) => {
+      return new Promise((resolve,reject) => {
         canvas.toBlob((blob) => {
+          if(!blob){reject(new Error("PNG 인코딩 실패"));return;}
           const reader = new FileReader();
           reader.onload = () => resolve(new Uint8Array(reader.result));
+          reader.onerror = () => reject(reader.error);
           reader.readAsArrayBuffer(blob);
         }, "image/png");
       });
@@ -1192,72 +1328,28 @@
         const encoder = new TextEncoder();
         const files = [];
 
-        const packMeta = {
-          pack: {
-            pack_format: Number(els.packFormatInput.value) || 46,
-            description: "Custom Bitmap Font Pack"
-          }
-        };
+        const format=els.packFormatInput.value.trim();
+        if(!/^\d+(\.\d+)?$/.test(format))throw new Error('Pack Format을 올바르게 입력하세요 (예: 46, 97.1).');
+        const [major,minor=0]=format.split('.').map(Number);
+        if(major<1||!Number.isSafeInteger(major)||!Number.isSafeInteger(minor))throw new Error('잘못된 Pack Format');
+        const packMeta={pack:{description:'Custom Bitmap Font Pack',...(major>=65?{min_format:[major,minor],max_format:[major,minor]}:{pack_format:major})}};
         files.push({
           path: "pack.mcmeta",
           data: encoder.encode(JSON.stringify(packMeta, null, 2))
         });
 
         const providers = [{type:"space", advances:{" ":state.spaceWidth}}];
-        const sheetCount = Math.ceil(state.chars.length / PER_SHEET);
-
-        for (let s = 0; s < sheetCount; s++) {
-          setStatus(`시트 인코딩 중 (${s + 1}/${sheetCount})...`);
-          const sCanvas = (!state.sheetCanvases[s] || state.sheetDirty[s])
-            ? await buildSheetCanvas(s)
-            : state.sheetCanvases[s];
-
-          if(!sCanvas) throw new Error("시트 생성 중 설정이 변경되었습니다. 다시 내보내세요.");
-          const pngBytes = await canvasToPngBytes(sCanvas);
-          const sheetPath = `assets/minecraft/textures/font/custom_sheet_${s}.png`;
-          files.push({ path: sheetPath, data: pngBytes });
-
-          const rows = [];
-          const start = s * PER_SHEET;
-          for (let r = 0; r < SHEET_ROWS; r++) {
-            let line = "";
-            for (let c = 0; c < SHEET_COLS; c++) {
-              const idx = start + r * SHEET_COLS + c;
-              const ch=state.chars[idx], ov=getGlyphOverride(ch);
-              line += ch && ov.ascent===undefined && ov.height===undefined ? ch : "\u0000";
-            }
-            rows.push(line);
-          }
-
-          providers.push({
-            type: "bitmap",
-            file: `minecraft:font/custom_sheet_${s}.png`,
-            ascent: Math.min(state.defaultHeight, Math.min(state.defaultAscent,state.defaultHeight)-state.globalY),
-            height: state.defaultHeight,
-            chars: rows
-          });
+        const buckets=new Map();
+        for(const ch of state.chars){const h=glyphHeight(ch),a=effectiveAscent(ch),key=`${h}/${a}`;if(!buckets.has(key))buckets.set(key,{height:h,ascent:a,chars:[]});buckets.get(key).chars.push(ch);}
+        let n=0,done=0,clipped=[];
+        for(const bucket of buckets.values())for(let start=0;start<bucket.chars.length;start+=PER_SHEET){
+          const chunk=bucket.chars.slice(start,start+PER_SHEET),cols=Math.min(SHEET_COLS,chunk.length),rows=Math.ceil(chunk.length/cols),size=state.cellSize;
+          const cv=document.createElement('canvas');cv.width=cols*size;cv.height=rows*size;const cx=cv.getContext('2d');const lines=[];let tick=performance.now();
+          for(let r=0;r<rows;r++){let line='';for(let c=0;c<cols;c++){const ch=chunk[r*cols+c];line+=ch||'\u0000';if(!ch)continue;const glyph=state.glyphCanvases.get(ch)||renderSingleGlyph(ch);cx.drawImage(glyph,c*size,r*size);if(state.alignmentInfo.get(ch)?.clipped)clipped.push(ch);done++;if(performance.now()-tick>12){setStatus(`ZIP 생성 ${done}/${state.chars.length}`);await new Promise(resolve=>setTimeout(resolve,0));tick=performance.now();}}lines.push(line);}
+          const name=`custom_sheet_${n++}.png`;files.push({path:`assets/minecraft/textures/font/${name}`,data:await canvasToPngBytes(cv)});cv.width=cv.height=1;providers.push({type:'bitmap',file:`minecraft:font/${name}`,height:bucket.height,ascent:bucket.ascent,chars:lines});
         }
-
-        // 개별 ascent / height 오버라이드가 있는 글자 별도 프로바이더 추가
-        for (const [ch, ov] of state.overrides.entries()) {
-          if (!state.charIndexMap.has(ch)) continue;
-          if (ov.ascent !== undefined || ov.height !== undefined) {
-            let gCanvas = state.glyphCanvases.get(ch);
-            if (!gCanvas) gCanvas = renderSingleGlyph(ch);
-            const gBytes = await canvasToPngBytes(gCanvas);
-            const hex = ch.codePointAt(0).toString(16).padStart(4, "0");
-            const singlePath = `assets/minecraft/textures/font/custom_u_${hex}.png`;
-            files.push({ path: singlePath, data: gBytes });
-
-            providers.push({
-              type: "bitmap",
-              file: `minecraft:font/custom_u_${hex}.png`,
-              ascent: effectiveAscent(ch),
-              height: ov.height !== undefined ? ov.height : state.defaultHeight,
-              chars: [ch]
-            });
-          }
-        }
+        document.getElementById('scanResult').textContent=clipped.length?`내보내기 검사: 세로 잘림 ${clipped.length}자 · ${clipped.slice(0,30).join(' ')}`:`내보내기 검사: ${done}자 세로 잘림 없음`;
+        if(clipped.length&&!confirm(`세로 잘림 ${clipped.length}자가 남아 있습니다. 그대로 내보낼까요?`)){setStatus('내보내기 취소');return;}
 
         files.push({
           path: "assets/minecraft/font/default.json",
@@ -1301,9 +1393,16 @@
     });
 
     els.cellSizeSelect.addEventListener("change", () => {
+      const previous = state.cellSize;
       state.cellSize = Number(els.cellSizeSelect.value);
-      state.defaultHeight = state.cellSize;
-      state.defaultAscent = Math.max(1, state.cellSize - 3);
+      const ratio = state.cellSize / previous;
+      state.fontSize = Math.max(1, Math.min(state.cellSize, Math.round(state.fontSize * ratio)));
+      els.fontSizeRange.max = state.cellSize;
+      els.fontSizeRange.value = state.fontSize;
+      els.fontSizeVal.textContent = state.fontSize;
+      updateAtlasLayout();
+      for(const control of [els.gDxRange,els.gDyRange,document.getElementById('globalTextureY')]){control.min=-state.cellSize;control.max=state.cellSize;}
+      setGlobalTextureY(state.globalTextureY);
       els.heightRange.value = state.defaultHeight;
       els.heightVal.textContent = `${state.defaultHeight}`;
       els.ascentRange.value = state.defaultAscent;
@@ -1312,6 +1411,12 @@
       rebuildAllGlyphs();
     });
 
+    document.getElementById('vanillaSizeBtn').onclick = () => {
+      state.defaultHeight=9; state.defaultAscent=7;
+      els.heightRange.value=9; els.heightVal.textContent=9;
+      els.ascentRange.value=7; els.ascentVal.textContent=7;
+      syncInspectorControls(); scheduleUpdate({preview:true,inspector:true});
+    };
     els.fontSizeRange.addEventListener("input", () => {
       state.fontSize = Number(els.fontSizeRange.value);
       els.fontSizeVal.textContent = `${state.fontSize}`;
@@ -1440,6 +1545,7 @@
 
     els.resetSingleBtn.addEventListener("click", () => {
       state.overrides.delete(state.selectedChar);
+      state.alignmentOverrides.delete(state.selectedChar); updateAlignmentStatus();
       syncInspectorControls();
       scheduleUpdate({
         chars: [state.selectedChar],
@@ -1451,12 +1557,16 @@
 
     els.resetAllBtn.addEventListener("click", () => {
       state.overrides.clear();
+      state.alignmentOverrides.clear(); state.alignment=null; updateAlignmentStatus();
       setGlobalY(0);
       if(state.globalTextureY!==0)setGlobalTextureY(0);
       syncInspectorControls();
       rebuildAllGlyphs();
     });
 
+    function setFixedWidth(v){state.fixedWidthPercent=+v;document.getElementById('fixedWidthRange').value=v;document.getElementById('fixedWidthVal').textContent=v+'%';rebuildAllGlyphs();}
+    document.getElementById('fixedWidthRange').oninput=e=>setFixedWidth(e.target.value);
+    for(const [id,v] of [['compactSpacingBtn',72],['normalSpacingBtn',80],['wideSpacingBtn',90]])document.getElementById(id).onclick=()=>setFixedWidth(v);
     document.getElementById("spacingMode").onchange=e=>{state.spacingMode=e.target.value;rebuildAllGlyphs();};
     document.getElementById("spaceRange").oninput=e=>{state.spaceWidth=+e.target.value;document.getElementById("spaceVal").textContent=e.target.value;scheduleUpdate();};
     // Estimate a binary threshold from coverage and preservation of thin strokes.
@@ -1465,22 +1575,22 @@
     function recommendAlpha() {
       const size = state.cellSize;
       const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = size;
+      canvas.width = canvas.height = size*3;
       const ctx = canvas.getContext('2d', {willReadFrequently:true});
       const pool = 'IlijftHeloWm01289!?.,가각한글뷁쀍똠국문힣ㄱㄴㅁㅂㅅㅎ';
       const chars = [...new Set([...pool, state.selectedChar])].filter(ch => state.charIndexMap.has(ch));
       const samples = [];
       for (const ch of chars) {
         const ov = getGlyphOverride(ch);
-        ctx.clearRect(0,0,size,size); ctx.save();
+        ctx.clearRect(0,0,size*3,size*3); ctx.save();
         ctx.fillStyle='#fff'; ctx.textBaseline='middle'; ctx.textAlign='center';
-        ctx.font = `${state.fontSize}px ${state.fontLoaded ? '"'+state.fontFamily+'"' : 'sans-serif'}, sans-serif`;
-        ctx.translate(size/2,size/2+state.globalTextureY+(ov.dy||0)); ctx.scale(ov.scale||1,1); ctx.fillText(ch,0,0); ctx.restore();
-        const rgba=ctx.getImageData(0,0,size,size).data;
-        const hist=new Uint32Array(256), rows=new Uint8Array(size), cols=new Uint8Array(size);
+        ctx.font = `${glyphSize(ch)}px ${state.fontLoaded ? '"'+state.fontFamily+'"' : 'sans-serif'}, sans-serif`;
+        ctx.translate(size*1.5,size*1.5); ctx.scale(ov.scale||1,1); ctx.fillText(ch,0,0); ctx.restore();
+        const rgba=ctx.getImageData(0,0,size*3,size*3).data;
+        const hist=new Uint32Array(256), rows=new Uint8Array(size*3), cols=new Uint8Array(size*3);
         let mass=0, peak=0;
-        for(let y=0;y<size;y++) for(let x=0;x<size;x++) {
-          const a=rgba[(y*size+x)*4+3]; hist[a]++; mass+=a/255; peak=Math.max(peak,a);
+        for(let y=0;y<size*3;y++) for(let x=0;x<size*3;x++) {
+          const a=rgba[(y*size*3+x)*4+3]; if(!a)continue; hist[a]++; mass+=a/255; peak=Math.max(peak,a);
           rows[y]=Math.max(rows[y],a); cols[x]=Math.max(cols[x],a);
         }
         if(peak) { const counts=new Uint32Array(256); for(let t=255;t>0;t--) counts[t]=hist[t]+(counts[t+1]||0); samples.push({mass,peak,rows,cols,counts}); }
@@ -1515,28 +1625,50 @@
     const globalRange = document.getElementById('globalYRange');
     const globalNumber = document.getElementById('globalYNumber');
     const globalTexture = document.getElementById('globalTextureY');
+    const clipProtectionCheck = document.getElementById('clipProtectionCheck');
+    const textureYStatus = document.getElementById('textureYStatus');
     function setGlobalY(value) {
       if (!Number.isFinite(value)) return;
       state.globalY = Math.max(-16, Math.min(16, Math.round(value)));
       globalRange.value = globalNumber.value = state.globalY;
       document.getElementById('globalYVal').textContent = (state.globalY > 0 ? '+' : '') + state.globalY;
       scheduleUpdate({preview:true,inspector:true});
+      if (typeof updateTextureYStatus === 'function') updateTextureYStatus();
     }
-    function setGlobalTextureY(value) {
-      state.globalTextureY = Math.max(-16, Math.min(16,value));
-      globalTexture.value = state.globalTextureY;
-      document.getElementById('globalTextureYVal').textContent = (state.globalTextureY > 0 ? '+' : '') + state.globalTextureY;
-      alphaAdvice.textContent = '텍스처 위치가 변경되었습니다. 필요하면 다시 추천을 실행하세요.';
-      rebuildAllGlyphs();
-    }
+    function updateTextureYStatus(){textureYStatus.textContent=state.clipProtection?'글자별 실제 경계에 맞춰 세로 잘림을 방지합니다.':'잘림 방지 꺼짐';}
+    function setGlobalTextureY(value){state.globalTextureY=Math.max(-state.cellSize,Math.min(state.cellSize,Number(value)||0));globalTexture.value=state.globalTextureY;document.getElementById('globalTextureYVal').textContent=state.globalTextureY;rebuildAllGlyphs();}
     globalRange.addEventListener('input',()=>setGlobalY(+globalRange.value));
     globalNumber.addEventListener('input',()=>{if(globalNumber.value !== '')setGlobalY(+globalNumber.value);});
     globalNumber.addEventListener('change',()=>setGlobalY(globalNumber.value === '' ? state.globalY : +globalNumber.value));
     document.getElementById('globalUp').onclick=()=>setGlobalY(state.globalY-1);
     document.getElementById('globalDown').onclick=()=>setGlobalY(state.globalY+1);
+    clipProtectionCheck.addEventListener('change',()=>{state.clipProtection = clipProtectionCheck.checked; rebuildAllGlyphs();});
     globalTexture.addEventListener('input',()=>setGlobalTextureY(+globalTexture.value));
-    document.getElementById('resetGlobalPosition').onclick=()=>{setGlobalY(0);if(state.globalTextureY!==0)setGlobalTextureY(0);};
+    document.getElementById('resetGlobalPosition').onclick=()=>{setGlobalY(0);if(state.globalTextureY!==0)setGlobalTextureY(0); else updateTextureYStatus();};
 
+    const alignmentMode=document.getElementById('alignmentMode'), alignmentScope=document.getElementById('alignmentScope'), alignmentStrength=document.getElementById('alignmentStrength');
+    function readAlignment(){return {mode:alignmentMode.value,scope:alignmentScope.value,strength:+alignmentStrength.value};}
+    function updateAlignmentStatus(){
+      const cfg=state.alignment;
+      const names={smart:'스마트',center:'중앙',top:'상단',bottom:'하단',baseline:'원래 기준선'}, scopes={hangul:'한글',all:'전체 문자',latin:'영문·숫자'};
+      document.getElementById('alignmentStatus').textContent=(cfg?`${scopes[cfg.scope]} · ${names[cfg.mode]} · ${cfg.strength}% 적용`:'전체 자동 정렬 꺼짐')+` · 개별 설정 ${state.alignmentOverrides.size}자`;
+    }
+    function applyAlignment(){state.alignment=readAlignment();updateAlignmentStatus();rebuildAllGlyphs();}
+    document.getElementById('alignmentApply').onclick=applyAlignment;
+    document.getElementById('alignmentReset').onclick=()=>{state.alignment=null;state.alignmentOverrides.clear();updateAlignmentStatus();rebuildAllGlyphs();};
+    for(const control of [alignmentMode,alignmentScope,alignmentStrength])control.addEventListener('input',()=>{document.getElementById('alignmentStrengthVal').textContent=alignmentStrength.value+'%';if(state.alignment)applyAlignment();});
+    document.getElementById('alignSelected').onclick=()=>{state.alignmentOverrides.set(state.selectedChar,readAlignment());updateAlignmentStatus();scheduleUpdate({chars:[state.selectedChar],grid:true,preview:true,inspector:true});};
+    document.getElementById('excludeSelected').onclick=()=>{state.alignmentOverrides.set(state.selectedChar,null);updateAlignmentStatus();scheduleUpdate({chars:[state.selectedChar],grid:true,preview:true,inspector:true});};
+    document.getElementById('alignmentSample').onclick=()=>{els.previewTextInput.value='§f스크린샷을 저장했습니다. 설정했습니다.\n§f가각간갇갈감갑값 했습니다. 가나다라마바사아자차카타파하\n§bHello World! ABCDEFG abcdefg gjpqy 0123456789\n§f< Bang_ul_ > 레벨업! Minecraft 시간 표지';scheduleUpdate({preview:true});};
+    const groupSelect=document.getElementById('groupSelect');
+    const groupFields={size:'groupSize',dy:'groupDy',height:'groupHeight',ascent:'groupAscent',align:'groupAlign',guard:'groupGuard'};
+    function syncGroup(){const g=state.groups[groupSelect.value];for(const [key,id] of Object.entries(groupFields)){const e=document.getElementById(id);if(key==='guard')e.checked=g[key];else e.value=g[key]??'';}document.getElementById('groupSize').max=state.cellSize;}
+    groupSelect.onchange=syncGroup;
+    for(const [key,id] of Object.entries(groupFields)){const e=document.getElementById(id);e.addEventListener('change',()=>{const g=state.groups[groupSelect.value];g[key]=key==='guard'?e.checked:key==='align'?e.value:key==='ascent'&&e.value===''?null:Math.max(key==='dy'?-state.cellSize:key==='ascent'?-64:0,Math.min(key==='dy'||key==='size'?state.cellSize:32,Math.round(Number(e.value)||0)));syncGroup();syncInspectorControls();rebuildAllGlyphs();});}
+    document.getElementById('groupReset').onclick=()=>{state.groups[groupSelect.value]={size:0,dy:0,height:0,ascent:null,align:'smart',guard:true};syncGroup();syncInspectorControls();rebuildAllGlyphs();};
+    document.getElementById('cellSizeSelect').addEventListener('change',syncGroup);
+    document.getElementById('scanClipping').onclick=async()=>{const controls=[...document.querySelectorAll('input,select,textarea,button')].filter(e=>!e.disabled);controls.forEach(e=>e.disabled=true);const result=document.getElementById('scanResult');let bad=[],saved=0,tick=performance.now(),i=0;try{for(const ch of state.chars){if(!state.alignmentInfo.has(ch))renderSingleGlyph(ch);const info=state.alignmentInfo.get(ch);if(info?.clipped)bad.push(ch);if(info?.prevented)saved++;i++;if(performance.now()-tick>12){result.textContent=`검사 ${i}/${state.chars.length}`;await new Promise(r=>setTimeout(r,0));tick=performance.now();}}result.textContent=`${i}자 검사 · 자동 보정 ${saved}자 · 남은 세로 잘림 ${bad.length}자 ${bad.slice(0,40).join(' ')}`;}finally{controls.forEach(e=>e.disabled=false);renderCharGridPage();}};
+    syncGroup();
     // 초기화
     buildCharList();
     syncInspectorControls();
